@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>きょうの ひとつ</title>
+  <meta name="description" content="1日1つ、15分だけ。心が軽くなる小さな習慣アプリ">
+  <meta name="theme-color" content="#F5F1F7">
+
+  <!-- PWA用の設定 -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon-192.png">
+  <!-- iPhone用の設定 -->
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="きょうのひとつ">
+
+  <!-- フォント(Zen Maru Gothic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <h1>きょうの ひとつ</h1>
+  </header>
+
+  <main>
+
+    <!-- ================= 画面1:きょう ================= -->
+    <section id="screen-today" class="screen">
+
+      <p class="today-date" id="today-date"></p>
+
+      <div class="card task-card">
+        <p class="task-label">きょうの ひとつ</p>
+        <p class="task-emoji" id="task-emoji">📖</p>
+        <p class="task-name" id="task-name"></p>
+        <p class="task-note" id="task-note"></p>
+      </div>
+
+      <!-- タイマー -->
+      <div class="card timer-card" id="timer-card">
+        <div id="timer-idle">
+          <button class="btn btn-primary btn-big" id="btn-start">15分だけ、やってみる</button>
+          <p class="timer-hint">15分たったら、そこでおしまいで だいじょうぶ</p>
+        </div>
+        <div id="timer-active" hidden>
+          <p class="timer-display" id="timer-display">15:00</p>
+          <p class="timer-sub" id="timer-sub">じぶんの15分、はじまってます</p>
+          <div class="btn-row">
+            <button class="btn btn-soft" id="btn-pause">いったん休憩</button>
+            <button class="btn btn-primary" id="btn-done">もう できた!</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 達成済みのとき -->
+      <div class="card done-card" id="done-card" hidden>
+        <p class="done-emoji" id="done-emoji">🌸</p>
+        <p class="done-text" id="done-text"></p>
+        <button class="btn-link" id="btn-undo">まちがえたときは、記録をとりなおす</button>
+      </div>
+
+      <button class="btn btn-rest" id="btn-rest">きょうは おやすみにする(それも正解)</button>
+
+      <!-- できたこと入力 -->
+      <div class="card extras-card">
+        <p class="card-title">きょう できたこと</p>
+        <p class="card-sub">小さなことほど、書く価値があります</p>
+        <form id="extra-form">
+          <input type="text" id="extra-input" placeholder="例:洗いもの終わった" maxlength="60" autocomplete="off">
+          <button type="submit" class="btn btn-primary btn-small">追加</button>
+        </form>
+        <ul id="extra-list" class="extra-list"></ul>
+      </div>
+
+    </section>
+
+    <!-- ================= 画面2:カワウソちゃん ================= -->
+    <section id="screen-otter" class="screen" hidden>
+      <div class="otter-wrap">
+        <svg id="otter-svg" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" aria-label="カワウソちゃん">
+          <!-- 耳 -->
+          <circle cx="52" cy="50" r="17" fill="#B98A62"/>
+          <circle cx="148" cy="50" r="17" fill="#B98A62"/>
+          <circle cx="52" cy="52" r="8" fill="#EAD7C3"/>
+          <circle cx="148" cy="52" r="8" fill="#EAD7C3"/>
+          <!-- 顔 -->
+          <ellipse cx="100" cy="105" rx="74" ry="66" fill="#B98A62"/>
+          <!-- 口まわり(クリーム色) -->
+          <ellipse cx="100" cy="128" rx="48" ry="36" fill="#EAD7C3"/>
+          <!-- ほっぺ -->
+          <ellipse cx="55" cy="120" rx="13" ry="9" fill="#F6BFC9"/>
+          <ellipse cx="145" cy="120" rx="13" ry="9" fill="#F6BFC9"/>
+          <!-- 目(ひらいてる) -->
+          <g id="eyes-open">
+            <circle cx="75" cy="97" r="6.5" fill="#4A3D52"/>
+            <circle cx="125" cy="97" r="6.5" fill="#4A3D52"/>
+            <circle cx="77.5" cy="94.5" r="2" fill="#FFFFFF"/>
+            <circle cx="127.5" cy="94.5" r="2" fill="#FFFFFF"/>
+          </g>
+          <!-- 目(とじてる) -->
+          <g id="eyes-closed" style="display:none">
+            <path d="M67 96 q8 8 16 0" stroke="#4A3D52" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M117 96 q8 8 16 0" stroke="#4A3D52" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 鼻 -->
+          <ellipse cx="100" cy="114" rx="9" ry="6.5" fill="#6D4C35"/>
+          <!-- 口 -->
+          <path d="M100 120 q0 9 -11 11" stroke="#6D4C35" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M100 120 q0 9 11 11" stroke="#6D4C35" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- ひげ -->
+          <g stroke="#C9B39A" stroke-width="2" stroke-linecap="round">
+            <path d="M40 115 h18"/>
+            <path d="M42 125 h16"/>
+            <path d="M142 115 h18"/>
+            <path d="M142 125 h16"/>
+          </g>
+          <!-- 手 -->
+          <ellipse cx="72" cy="166" rx="15" ry="11" fill="#B98A62"/>
+          <ellipse cx="128" cy="166" rx="15" ry="11" fill="#B98A62"/>
+        </svg>
+        <p class="otter-status" id="otter-status"></p>
+        <div class="card message-card">
+          <p class="otter-message" id="otter-message"></p>
+        </div>
+        <p class="otter-note">ひとことは 日がわりです</p>
+      </div>
+    </section>
+
+    <!-- ================= 画面3:ふりかえり ================= -->
+    <section id="screen-review" class="screen" hidden>
+
+      <p class="review-intro" id="review-intro"></p>
+
+      <div class="card calendar-card">
+        <div class="cal-nav">
+          <button class="cal-arrow" id="cal-prev" aria-label="前の月">◀</button>
+          <p class="cal-title" id="cal-title"></p>
+          <button class="cal-arrow" id="cal-next" aria-label="次の月">▶</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <p class="cal-legend">🌸 できた日　🍵 おやすみした日</p>
+      </div>
+
+      <div class="card day-detail" id="day-detail" hidden>
+        <p class="day-detail-title" id="day-detail-title"></p>
+        <div id="day-detail-body"></div>
+      </div>
+
+      <div class="card month-list-card">
+        <p class="card-title" id="month-list-title"></p>
+        <ul class="month-list" id="month-list"></ul>
+      </div>
+
+      <div class="card export-card">
+        <p class="card-title">だいじな記録のほぞん</p>
+        <p class="card-sub">スマホをかえる時などのために、記録をファイルにして残せます</p>
+        <button class="btn btn-soft" id="btn-export">データを書き出す(ほぞん用)</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- おやすみ画面(全画面) -->
+  <div id="rest-overlay" class="rest-overlay" hidden>
+    <div class="rest-inner">
+      <p class="rest-emoji">🍵</p>
+      <p class="rest-title">きょうは、おやすみ。</p>
+      <p class="rest-text">
+        「休む」を選べたのは、<br>
+        じぶんを大切にできた証拠です。<br><br>
+        それは、がんばるのと<br>
+        同じくらい りっぱなこと。<br><br>
+        あたたかいものでも飲んで、<br>
+        ゆっくりしてね。
+      </p>
+      <button class="btn btn-primary" id="btn-rest-close">うん、そうする</button>
+    </div>
+  </div>
+
+  <!-- 下部タブ -->
+  <nav class="tabbar">
+    <button class="tab active" data-screen="screen-today"><span class="tab-emoji">🌱</span><span>きょう</span></button>
+    <button class="tab" data-screen="screen-otter"><span class="tab-emoji">🦦</span><span>カワウソちゃん</span></button>
+    <button class="tab" data-screen="screen-review"><span class="tab-emoji">🌸</span><span>ふりかえり</span></button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
